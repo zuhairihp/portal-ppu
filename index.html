@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal SVM PPU</title>
+<meta name="description" content="Portal pembelajaran Program Teknologi Penyejukan dan Penyamanan Udara, Kolej Vokasional Alor Setar">
+<meta name="theme-color" content="#04152d">
+<meta name="apple-mobile-web-app-title" content="Portal PPU">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{height:100%;margin:0;background:#04142b;color:#eef6ff;font:18px/1.5 system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#muat{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}
+#muat img{width:112px;height:112px;animation:denyut 1.6s ease-in-out infinite}@keyframes denyut{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#muat img{animation:none}}
+</style>
+</head>
+<body>
+<div id="muat"><img src="ikon-192.png" alt=""><div id="teks">Membuka Portal SVM PPU…</div></div>
+<script>
+// Pautan Web app portal. Tukar hanya jika pautan Apps Script berubah (bermula https://script.google.com/ dan berakhir /exec)
+const PAUTAN = 'https://script.google.com/macros/s/AKfycby-yTj4O2VXRSPCoHOB_ILAb2bKWLp8x_Wo0YG8WxqM2FSsog4oR_R0V7frIRUnqfhe/exec';
+
+if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(PAUTAN.trim())) {
+  const f = document.createElement('iframe');
+  f.title = 'Portal SVM PPU';
+  f.allow = 'fullscreen; clipboard-write';
+  f.addEventListener('load', () => { document.getElementById('muat').hidden = true; document.getElementById('muat').style.display = 'none'; });
+  f.src = PAUTAN.trim();
+  document.body.append(f);
+} else {
+  document.getElementById('teks').textContent = 'Pautan portal belum diisi dengan betul. Buka index.html dan tampal pautan Web app yang berakhir dengan /exec.';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Portal SVM PPU",
+  "short_name": "Portal PPU",
+  "description": "Portal pembelajaran Program Teknologi Penyejukan dan Penyamanan Udara, Kolej Vokasional Alor Setar",
+  "lang": "ms",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04142b",
+  "theme_color": "#04152d",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

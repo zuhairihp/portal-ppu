@@ -3,7 +3,7 @@
   "short_name": "Portal PPU",
   "description": "Portal pembelajaran Program Teknologi Penyejukan dan Penyamanan Udara, Kolej Vokasional Alor Setar",
   "lang": "ms",
-  "id": "./",
+  "id": "/portal-ppu/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

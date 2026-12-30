@@ -110,6 +110,8 @@ main>.band:not(.hero){background:#04142b8c}main>.band.soft{background:#061c3cc4}
 .slaid b{padding:12px 14px 0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.slaid small{padding:4px 14px 14px;color:var(--dim);font-size:14px}.slaid .del{margin:0 14px 14px}
 .alat{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.alat:empty{display:none}.susun{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--dim)}.susun select{margin:0;width:auto;font-weight:600}
 .simu2{background:#071f40e0;border:1px solid var(--line);border-radius:12px;padding:18px clamp(16px,2vw,24px);margin-top:16px}.simu2 .row>div:first-child{flex:1 1 260px}.simu2 p{margin-top:4px}
+.kecil{position:relative}.mini{position:absolute;left:0;top:0;width:500%;height:500%;border:0;transform:scale(.2);transform-origin:0 0;pointer-events:none;background:#fff}
+.kecil.video img{object-fit:cover}.kecil.video::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#04142bc7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cpath d='M21 16l16 10-16 10z' fill='%23fff'/%3E%3C/svg%3E")}
 .kosong{padding:20px 0;color:var(--dim)}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font:600 19px/1.3 "Barlow Semi Condensed",sans-serif}
 details ol,details ul{margin:0 0 18px;padding-left:24px;max-width:74ch}details li{margin:6px 0}
@@ -205,7 +207,7 @@ const SEM=[
  ['Semester 3',[['CMC 3113','Pengujian dan Pentauliahan HVAC'],['CMC 3123','Pengujian dan Pendawaian HVAC'],['CMC 3133','Pengurusan HVAC'],['CMC 3143','Penyelenggaraan Unit Pemanas']]],
  ['Semester 4',[['CMC 4113','Penyelenggaraan Unit Pengudaraan'],['CMC 4123','Penyelenggaraan Penyaman Udara Split Unit'],['CMC 4133','Penyelenggaraan Penyaman Udara Concealed Unit'],['CMC 4143','Penyelenggaraan Udara Window dan Kenderaan']]]];
 const MODUL=SEM.flatMap(s=>s[1].map(m=>({kod:m[0],nama:m[1],sem:s[0],k:m[0].replace(' ','')})));
-const TAB={nota:'Nota',dpsk:'Latihan DPSK',skm:'Latihan SKM',sop:'SOP & Video'};
+const TAB={nota:'Nota',dpsk:'Latihan DPSK',skm:'Latihan SKM',sop:'Simulasi & Video'};
 const MENU=[['utama','Utama'],['modul','Modul'],['amali','Zon Amali & Simulasi'],['skm','Sudut SKM & Portfolio'],['info','Info & Hebahan']];
 const LAIN={'amali/sop':'SOP & Prosedur Bengkel','amali/rujukan':'Simulator & Rujukan Pantas','amali/simulator':'Simulator tambahan','skm/panduan':'Panduan RPK mengikut kohort','skm/templat':'Templat borang','info/hebahan':'Hebahan','info/takwim':'Takwim & jadual pentaksiran'};
 
@@ -283,10 +285,18 @@ const muat=()=>st.ralat?`<p class="kosong">Bahan tidak dapat dimuatkan: ${e(st.r
 const papar=(a,kosong,asal)=>!st.sedia?muat():a.length?`<ul class="senarai">${a.map(b=>baris(b,asal)).join('')}</ul>`:`<p class="kosong">${kosong}</p>`;
 /* Paparan kad dengan gambar halaman pertama, untuk tab Nota */
 const IKONFAIL='<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M7 11h42v28H7zM28 39v6M19 48l9-3 9 3"/><path stroke="#ff9d42" d="M15 31l8-8 6 5 11-10"/></svg>';
-const kecil=b=>{if(b.kecil)return b.kecil;const m=b.jenis==='fail'&&/(?:\/d\/|[?&]id=)([\w-]{20,})/.exec(b.url);return m?'https:'+'//drive.google.com/thumbnail?id='+m[1]+'&sz=w480':''};
-const kad=b=>{const g=kecil(b),sah=/^https?:/i.test(b.url),dalam=`<span class="kecil ${g?'':'ikonfail'}">${g?`<img src="${e(g)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:IKONFAIL}</span><b>${e(b.tajuk)}</b><small>${b.nota?e(b.nota)+'<br>':''}${tkh(b.dicipta)}</small>`;
+const pratonton=!!(window.DEMO&&window.DEMO.gambar);
+const IKONVIDEO='<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M7 12h42v32H7z"/><path stroke="#ff9d42" d="M23 20l13 8-13 8z"/></svg>';
+const IKONPAUTAN='<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M7 11h42v34H7zM7 20h42M12 15.5h.1M17 15.5h.1"/><path stroke="#ff9d42" d="M25 35l-2 2a4.5 4.5 0 0 1-6-6l4-4a4.5 4.5 0 0 1 6 0M31 30l2-2a4.5 4.5 0 0 1 6 6l-4 4a4.5 4.5 0 0 1-6 0M25 35l6-5"/></svg>';
+const IKONTEKS='<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M13 6h22l9 9v35H13zM35 6v9h9"/><path stroke="#ff9d42" d="M20 25h17M20 33h17M20 41h10"/></svg>';
+const YT=/^https?:[/][/](?:www[.]|m[.])?(?:youtu[.]be[/]|youtube[.]com[/](?:watch[?](?:.*&)?v=|shorts[/]|embed[/]|live[/]))([\w-]{11})/i;
+const ikonKad=b=>b.jenis==='teks'?IKONTEKS:/youtu[.]?be|vimeo|tiktok/i.test(b.url)?IKONVIDEO:b.jenis==='pautan'?IKONPAUTAN:IKONFAIL;
+const kecil=b=>{if(b.kecil)return b.kecil;const y=YT.exec(b.url);if(y)return 'https:'+'//i.ytimg.com/vi/'+y[1]+'/hqdefault.jpg';const m=/^https?:[/][/](?:docs|drive)[.]google[.]com[/](?!forms|drive[/]folders)/i.test(b.url)&&/(?:\/d\/(?!e\/)|[?&]id=)([\w-]{20,})/.exec(b.url);return m?'https:'+'//drive.google.com/thumbnail?id='+m[1]+'&sz=w480':''};
+/* Laman GitHub Pages (simulator, slaid web): paparan kecil laman itu sendiri */
+const laman=b=>b.jenis==='pautan'&&!pratonton&&/^https:[/][/][\w-]+[.]github[.]io([/]|$)/i.test(b.url);
+const kad=b=>{const g=kecil(b),w=!g&&laman(b),sah=/^https?:/i.test(b.url),vid=YT.test(b.url),dalam=`<span class="kecil ${g?'':'ikonfail'}${vid?' video':''}" data-ikon="${e(b.id)}">${g?`<img src="${e(g)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:ikonKad(b)}${w?`<iframe class="mini" src="${e(b.url)}" title="" tabindex="-1" aria-hidden="true" inert loading="lazy" scrolling="no" allow="camera 'none'; microphone 'none'; geolocation 'none'; autoplay 'none'"></iframe>`:''}</span><b>${e(b.tajuk)}</b><small>${b.nota?e(b.nota)+'<br>':''}${tkh(b.dicipta)}</small>`;
  return `<li>${sah?`<a href="${e(b.url)}" target="_blank" rel="noopener">${dalam}</a>`:`<div class="tiada">${dalam}</div>`}${st.token?`<button class="del" data-buang="${e(b.id)}" aria-label="Buang ${e(b.tajuk)}">Buang Bahan</button>`:''}</li>`};
-document.addEventListener('error',ev=>{const s=ev.target.closest&&ev.target.closest('.kecil');if(s){s.classList.add('ikonfail');s.innerHTML=IKONFAIL}},true);
+document.addEventListener('error',ev=>{const s=ev.target.closest&&ev.target.closest('.kecil');if(s){s.classList.add('ikonfail');s.classList.remove('video');s.innerHTML=ikonKad(st.bahan.find(b=>b.id===s.dataset.ikon)||{jenis:'fail',url:''})}},true);
 const tambah=k=>st.token?`<button class="main" data-tambah="${k}">${k==='amali/simulator'?'Tambah Simulator':'Tambah Bahan'}</button>`:'';
 /* Susun ikut tajuk, nombor dikira sebagai nombor: 1.2, 1.10, Unit 9, Unit 10 */
 const susun=new Intl.Collator('ms',{numeric:true,sensitivity:'base'}),ikutTajuk=(x,y)=>susun.compare(x.tajuk.trim(),y.tajuk.trim())||x.dicipta.localeCompare(y.dicipta);
@@ -299,10 +309,9 @@ const caraSusun=k=>SUSUN[pilihan[k]]&&(pilihan[k]!=='tarikh'||k==='info/takwim')
 const ikut=k=>st.bahan.filter(b=>b.bahagian===k||(k==='amali/sop'&&/^CMC\d+\/sop$/.test(b.bahagian))).sort(SUSUN[caraSusun(k)][1]);
 const butangSusun=k=>!st.sedia||ikut(k).length<2?'':`<label class="susun">Susun<select data-susun="${k}" aria-label="Susun ${e(namaBhg(k))}">${(k==='info/takwim'?['tarikh','az','za']:['az','za','baharu','lama']).map(s=>`<option value="${s}" ${s===caraSusun(k)?'selected':''}>${SUSUN[s][0]}</option>`).join('')}</select></label>`;
 const KOSONG={};
-const pratonton=!!(window.DEMO&&window.DEMO.gambar);
 const kadSim=b=>`<article class="simu2"><div class="row"><div><h3>${e(b.tajuk)}</h3>${b.nota?`<p class="dim">${e(b.nota)}</p>`:''}</div><div class="alat"><a class="btn main" href="${/^https:/i.test(b.url)?e(b.url):'#'}" target="_blank" rel="noopener">Buka skrin penuh</a>${st.token?`<button class="del" data-buang="${e(b.id)}" aria-label="Buang ${e(b.tajuk)}">Buang</button>`:''}</div></div>${pratonton?'<p class="dim" style="margin-top:12px">Dalam portal sebenar, simulator dimainkan terus di sini.</p>':/^https:[/][/][^/]+[.]github[.]io([/]|$)/i.test(b.url)?`<iframe class="simu" src="${e(b.url)}" title="${e(b.tajuk)}" loading="lazy" allow="fullscreen" allowfullscreen></iframe>`:''}</article>`;
 const simulatorLain=()=>{const k='amali/simulator',a=ikut(k);KOSONG[k]='Belum ada simulator tambahan.';return a.length||st.token?`<section style="margin-top:36px"><div class="row"><h2>Simulator lain</h2><div class="alat">${butangSusun(k)}${tambah(k)}</div></div><div data-senarai="${k}">${isiSenarai(k)}</div></section>`:''};
-const isiSenarai=k=>k==='amali/simulator'&&ikut(k).length?ikut(k).map(kadSim).join(''):k.endsWith('/nota')&&st.sedia&&ikut(k).length?`<ul class="slaid">${ikut(k).map(kad).join('')}</ul>`:papar(ikut(k),KOSONG[k],k==='amali/sop');
+const isiSenarai=k=>k==='amali/simulator'&&ikut(k).length?ikut(k).map(kadSim).join(''):/^CMC\d+\//.test(k)&&st.sedia&&ikut(k).length?`<ul class="slaid">${ikut(k).map(kad).join('')}</ul>`:papar(ikut(k),KOSONG[k],k==='amali/sop');
 const ruang=(k,tajuk,kosong)=>{KOSONG[k]=kosong||'Belum ada bahan di bahagian ini.';return `<section><div class="row"><h2>${tajuk}</h2><div class="alat">${butangSusun(k)}${tambah(k)}</div></div><div data-senarai="${k}">${isiSenarai(k)}</div></section>`};
 
 /* ---------- Halaman ---------- */
@@ -347,7 +356,7 @@ utama:()=>`<section class="hero band">${adegan()}<div class="teks"><h1>Teknologi
 <div class="band dua">${ruang('info/hebahan','Hebahan penting','Tiada hebahan buat masa ini.')}<section><h2>Bahan terkini</h2>${papar(st.bahan.filter(b=>b.url&&!b.bahagian.startsWith('info/')).sort((a,b)=>b.dicipta.localeCompare(a.dicipta)).slice(0,5),'Bahan yang baru dimuat naik akan muncul di sini.',true)}</section></div>`,
 
 modul:kod=>{const m=MODUL.find(m=>m.k.toLowerCase()===kod);
- if(!m)return `<div class="band"><h1>Pilih modul</h1><p class="dim" style="margin:10px 0 24px">Setiap modul mengandungi nota, latihan DPSK, latihan SKM, dan SOP.</p>${butangModul()}</div>`;
+ if(!m)return `<div class="band"><h1>Pilih modul</h1><p class="dim" style="margin:10px 0 24px">Setiap modul mengandungi nota, latihan DPSK, latihan SKM, serta simulasi dan video.</p>${butangModul()}</div>`;
  const k=m.k+'/'+st.tab;
  return `<div class="band"><button data-ke="modul">Semua modul</button><div class="kepala">${ikon(m.k)}<div><p class="dim">${m.sem} · ${m.kod}</p><h1>${m.nama}</h1></div></div>
  <div class="tabs" role="tablist">${Object.keys(TAB).map(t=>`<button role="tab" aria-selected="${t===st.tab}" data-tab="${t}">${TAB[t]}${st.sedia?` (${ikut(m.k+'/'+t).length})`:''}</button>`).join('')}</div><div class="panel">${ruang(k,TAB[st.tab],'Belum ada bahan untuk bahagian ini.')}</div></div>`},
